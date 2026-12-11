@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ارائه مدیریت کیفیت جامع (TQM) | مدیریت عملیات</title>
+    <!-- فونت استاندارد فارسی وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           ۱. متغیرهای طراحی، روانشناسی رنگ و تنظیمات پایه
+           ========================================================================== */
+        :root {
+            /* پالت رنگی: سرمه‌ای (اعتماد و تخصص)، سبز زمردی (رشد و بهبود)، کهربایی (تأکید) */
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent-teal: #0d9488;
+            --accent-teal-soft: #ccfbf1;
+            --accent-teal-dark: #0f766e;
+            --accent-amber: #d97706;
+            --accent-amber-soft: #fef3c7;
+            --accent-blue: #2563eb;
+            --accent-blue-soft: #dbeafe;
+            --accent-rose: #e11d48;
+            --accent-rose-soft: #ffe4e6;
+            
+            /* سطوح و متن‌ها */
+            --bg-canvas: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            /* سایه‌ها و شعاع گوشه‌ها */
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            
+            /* انیمیشن */
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* احترام به تنظیمات کاهش حرکت کاربر */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ==========================================================================
+           ۲. نوار پیشرفت و کانتینر اصلی اسلایدها (بدون Header ثابت)
+           ========================================================================== */
+        .progress-track {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 5px;
+            background: rgba(226, 232, 240, 0.7);
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 11.11%;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue));
+            border-radius: 0 0 0 4px;
+            transition: width var(--transition-smooth);
+        }
+
+        .presentation-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 1.4rem 3.5rem 4.6rem 3.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(18px) scale(0.985);
+            transition: opacity var(--transition-smooth), transform var(--transition-smooth), visibility var(--transition-smooth);
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        .slide-inner {
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.05rem;
+        }
+
+        /* ==========================================================================
+           ۳. تایپوگرافی و اجزای مشترک اسلایدها
+           ========================================================================== */
+        .slide-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.28rem 0.85rem;
+            background-color: var(--accent-teal-soft);
+            color: var(--accent-teal-dark);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            width: fit-content;
+        }
+
+        .slide-title {
+            font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        .slide-lead {
+            font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 880px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1px solid #fde68a;
+            border-right: 5px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .example-icon {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--accent-amber);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .example-content h4 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 0.15rem;
+        }
+
+        .example-content p {
+            font-size: 0.88rem;
+            color: #78350f;
+            line-height: 1.55;
+        }
+
+        /* ==========================================================================
+           ۴. کنترلرهای ناوبری شناور پایین صفحه
+           ========================================================================== */
+        .nav-dock {
+            position: fixed;
+            bottom: 1.1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            z-index: 900;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--bg-canvas);
+            color: var(--accent-teal);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.primary-nav {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-btn.primary-nav:hover:not(:disabled) {
+            background: var(--accent-teal);
+            color: white;
+        }
+
+        .slide-counter {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            padding: 0 0.6rem;
+            min-width: 68px;
+            text-align: center;
+            user-select: none;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border-color);
+        }
+
+        /* ==========================================================================
+           ۵. استایل اختصاصی اسلاید ۱: معرفی و مشخصات (Hero Slide)
+           ========================================================================== */
+        .hero-slide {
+            background: radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.08), transparent 40%),
+                        radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.08), transparent 40%),
+                        var(--bg-canvas);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 2.2rem;
+            align-items: center;
+        }
+
+        .hero-course-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 3.8vw, 3.1rem);
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.25;
+            margin-bottom: 0.65rem;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+            font-weight: 600;
+            color: var(--accent-teal);
+            letter-spacing: 0.02em;
+            margin-bottom: 1.5rem;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .start-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: var(--accent-teal);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.7rem;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
+            transition: all var(--transition-fast);
+        }
+
+        .start-cta:hover {
+            background: var(--accent-teal-dark);
+            transform: translateY(-2px);
+        }
+
+        .meta-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meta-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue));
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .meta-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .meta-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--bg-canvas);
+            color: var(--accent-teal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ==========================================================================
+           ۶. استایل اختصاصی اسلاید ۲: مفهوم TQM و زنجیره کیفیت تعاملی
+           ========================================================================== */
+        .tqm-pillars-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+        }
+
+        .pillar-highlight {
+            display: flex;
+            gap: 0.9rem;
+            align-items: flex-start;
+        }
+
+        .pillar-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chain-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .chain-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .chain-steps {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .chain-step-btn {
+            background: var(--bg-canvas);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .chain-step-btn:hover {
+            border-color: var(--accent-teal);
+            transform: translateY(-2px);
+        }
+
+        .chain-step-btn.active {
+            background: var(--accent-teal-soft);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal-dark);
+            font-weight: 700;
+        }
+
+        .chain-detail-panel {
+            background: var(--bg-canvas);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1.15rem;
+            border-right: 4px solid var(--accent-teal);
+            font-size: 0.92rem;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* ==========================================================================
+           ۷. استایل اختصاصی اسلاید ۳: ۵ اصل مدیریت کیفیت جامع
+           ========================================================================== */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.85rem;
+        }
+
+        .principle-card {
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem 0.9rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .principle-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-teal);
+        }
+
+        .principle-card.selected {
+            border-color: var(--accent-teal);
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+            box-shadow: var(--shadow-md);
+        }
+
+        .principle-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: white;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .principle-card.selected .principle-num {
+            background: var(--accent-teal);
+        }
+
+        .principle-card h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .principle-card p {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ==========================================================================
+           ۸. استایل اختصاصی اسلاید ۴: نقش مشتری (مقایسه تعاملی قبل و بعد رستوران)
+           ========================================================================== */
+        .customer-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .outcomes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-top: 0.85rem;
+        }
+
+        .outcome-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--bg-canvas);
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .outcome-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+            flex-shrink: 0;
+        }
+
+        .before-after-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .toggle-switch-wrap {
+            display: flex;
+            background: var(--bg-canvas);
+            padding: 0.3rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.55rem;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .mode-btn.active-before {
+            background: var(--accent-rose);
+            color: white;
+        }
+
+        .mode-btn.active-after {
+            background: var(--accent-teal);
+            color: white;
+        }
+
+        .restaurant-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .metric-box {
+            background: var(--bg-canvas);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-val {
+            font-size: 1.45rem;
+            font-weight: 900;
+            margin-bottom: 0.15rem;
+            transition: color var(--transition-fast);
+        }
+
+        /* ==========================================================================
+           ۹. استایل اختصاصی اسلاید ۵: چرخه تعاملی PDCA
+           ========================================================================== */
+        .pdca-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.25fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .pdca-wheel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            max-width: 360px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .pdca-quadrant {
+            aspect-ratio: 1 / 0.88;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+            background: var(--bg-surface);
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pdca-quadrant:hover {
+            transform: scale(1.03);
+        }
+
+        .pdca-letter {
+            font-size: 1.75rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+
+        .pdca-quadrant[data-step="0"].active { background: #eff6ff; border-color: var(--accent-blue); color: var(--accent-blue); }
+        .pdca-quadrant[data-step="1"].active { background: #f0fdfa; border-color: var(--accent-teal); color: var(--accent-teal-dark); }
+        .pdca-quadrant[data-step="2"].active { background: #fffbeb; border-color: var(--accent-amber); color: #b45309; }
+        .pdca-quadrant[data-step="3"].active { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+
+        .pdca-info-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.35rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        /* ==========================================================================
+           ۱۰. استایل اختصاصی اسلاید ۶: ابزارهای کیفیت (نوار تب + شمایل گرافیکی)
+           ========================================================================== */
+        .tools-tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.65rem;
+        }
+
+        .tool-tab-pill {
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            transition: all var(--transition-fast);
+        }
+
+        .tool-tab-pill:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .tool-tab-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tool-tab-pill .tool-pill-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .tool-tab-pill .tool-pill-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .tool-tab-pill.active .tool-pill-sub {
+            color: #cbd5e1;
+        }
+
+        .tools-showcase-grid {
+            display: grid;
+            grid-template-columns: 0.95fr 1.15fr;
+            gap: 1.15rem;
+            align-items: stretch;
+        }
+
+        .tool-info-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--accent-blue);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .pareto-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            min-height: 245px;
+        }
+
+        .tool-diagram-wrap {
+            width: 100%;
+            height: 195px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-canvas);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .tool-diagram-wrap svg {
+            width: 100%;
+            height: 100%;
+            max-height: 175px;
+        }
+
+        .check-sheet-mini {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .check-sheet-mini th, .check-sheet-mini td {
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.6rem;
+            text-align: center;
+        }
+
+        .check-sheet-mini th {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           ۱۱. استایل اختصاصی اسلاید ۷: تعامل Drag & Drop وظایف مدیران و کارکنان
+           ========================================================================== */
+        .roles-game-wrap {
+            display: grid;
+            grid-template-columns: 0.9fr 1.4fr;
+            gap: 1.15rem;
+            align-items: stretch;
+        }
+
+        .tasks-pool {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.55rem;
+        }
+
+        .role-chip {
+            background: var(--bg-canvas);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.8rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all var(--transition-fast);
+            user-select: none;
+        }
+
+        .role-chip:active {
+            cursor: grabbing;
+        }
+
+        .role-chip:hover {
+            border-color: var(--accent-teal);
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .role-chip.dragging {
+            opacity: 0.45;
+            border-style: dashed;
+        }
+
+        .role-chip.selected-chip {
+            border-color: var(--accent-amber);
+            background: var(--accent-amber-soft);
+        }
+
+        .role-buckets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+        }
+
+        .role-bucket {
+            background: var(--bg-surface);
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 0.9rem;
+            min-height: 165px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: all var(--transition-fast);
+        }
+
+        .role-bucket.drag-over {
+            border-color: var(--accent-teal);
+            background: #f0fdfa;
+            transform: scale(1.01);
+        }
+
+        .bucket-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding-bottom: 0.45rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .assigned-item {
+            background: var(--accent-teal-soft);
+            color: var(--accent-teal-dark);
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            animation: popIn 0.25s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ==========================================================================
+           ۱۲. استایل اختصاصی اسلاید ۸: مزایا، چالش‌ها و کوییز کوتاه
+           ========================================================================== */
+        .pros-cons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.05fr;
+            gap: 1rem;
+        }
+
+        .list-clean {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-top: 0.65rem;
+        }
+
+        .list-clean li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
+
+        .quiz-card {
+            background: linear-gradient(160deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: var(--radius-md);
+            padding: 1.05rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .quiz-option {
+            width: 100%;
+            text-align: right;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .quiz-option.correct {
+            background: var(--accent-teal);
+            border-color: #5eead4;
+            font-weight: 700;
+        }
+
+        .quiz-option.wrong {
+            background: var(--accent-rose);
+            border-color: #fda4af;
+        }
+
+        /* ==========================================================================
+           ۱۳. استایل اختصاصی اسلاید ۹: جمع‌بندی و نتیجه‌گیری
+           ========================================================================== */
+        .pillars-three {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .pillar-final-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--accent-teal);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .closing-quote {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+            color: white;
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1.75rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .closing-quote blockquote {
+            font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+            font-weight: 800;
+            line-height: 1.5;
+            color: #f8fafc;
+        }
+
+        /* ==========================================================================
+           ۱۴. واکنش‌گرایی (Responsive)
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 1.5rem 2rem 5.5rem 2rem;
+            }
+            .hero-grid, .customer-layout, .pdca-grid, .tools-showcase-grid, .roles-game-wrap {
+                grid-template-columns: 1fr;
+            }
+            .principles-grid, .tools-tabs-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .pros-cons-grid, .pillars-three {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .slide {
+                padding: 1.2rem 1.1rem 5.2rem 1.1rem;
+                justify-content: flex-start;
+            }
+            .chain-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .tqm-pillars-row, .principles-grid, .role-buckets {
+                grid-template-columns: 1fr;
+            }
+            .nav-dock {
+                width: 92%;
+                justify-content: space-between;
+                padding: 0.45rem 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نوار پیشرفت بالای صفحه -->
+    <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- کانتینر اصلی اسلایدها -->
+    <main class="presentation-wrapper" id="presentation">
+
+        <!-- ======================================================================
+             اسلاید ۱: معرفی و مشخصات
+             ====================================================================== -->
+        <section class="slide hero-slide active" data-slide="1" aria-label="اسلاید اول: معرفی">
+            <div class="slide-inner">
+                <div class="hero-grid">
+                    <div>
+                        <div class="hero-course-tag">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            <span>ارائه درس مدیریت عملیات</span>
+                        </div>
+                        <h1 class="hero-title">مدیریت کیفیت جامع</h1>
+                        <div class="hero-subtitle">Total Quality Management (TQM)</div>
+                        <p class="slide-lead" style="margin-bottom: 1.6rem;">
+                            رویکردی جامع و سازمان‌گستر برای ارتقای مستمر کیفیت محصولات، خدمات و فرآیندها با مشارکت همه اعضای سازمان.
+                        </p>
+                        <button class="start-cta" onclick="nextSlide()">
+                            <span>شروع ارائه تعاملی</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="meta-card">
+                        <div class="meta-item">
+                            <div class="meta-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div>
+                                <div class="meta-label">استاد راهنما</div>
+                                <div class="meta-value">دکتر نوری</div>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <div>
+                                <div class="meta-label">ارائه‌دهنده (دانشجو)</div>
+                                <div class="meta-value">محمد رضائی</div>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            </div>
+                            <div>
+                                <div class="meta-label">مقطع و رشته تحصیلی</div>
+                                <div class="meta-value">کارشناسی ارشد مدیریت کسب‌وکار (MBA)</div>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            </div>
+                            <div>
+                                <div class="meta-label">عنوان درس</div>
+                                <div class="meta-value">مدیریت عملیات</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۲: مدیریت کیفیت جامع چیست؟ (همراه با زنجیره تعاملی کارخانه مواد غذایی)
+             ====================================================================== -->
+        <section class="slide" data-slide="2" aria-label="اسلاید دوم: مدیریت کیفیت جامع چیست؟">
+            <div class="slide-inner">
+                <div>
+                    <span class="slide-badge" style="margin-bottom: 0.35rem;">مفهوم و فلسفه TQM</span>
+                    <h2 class="slide-title">مدیریت کیفیت جامع چیست؟</h2>
+                </div>
+                
+                <div class="tqm-pillars-row">
+                    <div class="card pillar-highlight">
+                        <div class="pillar-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.02rem; margin-bottom: 0.3rem;">بهبود مستمر همه‌جانبه</h3>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+                                رویکردی مدیریتی با هدف ارتقای مداوم کیفیت <strong>محصولات، خدمات و فرآیندهای</strong> سازمان در تمام سطوح.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card pillar-highlight">
+                        <div class="pillar-icon-box" style="background: var(--accent-teal-soft); color: var(--accent-teal-dark);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.02rem; margin-bottom: 0.3rem;">مسئولیت همگانی، نه یک واحد</h3>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+                                کیفیت فقط وظیفه واحد کنترل کیفیت (QC) نیست؛ بلکه <strong>تمام کارکنان و مدیران</strong> در ایجاد آن نقش دارند.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بخش تعاملی مثال کارخانه مواد غذایی -->
+                <div class="chain-container">
+                    <div class="chain-header">
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <span style="background: var(--accent-amber); color: white; padding: 0.22rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 800;">مثال کاربردی تعاملی</span>
+                            <h3 style="font-size: 1rem; font-weight: 800;">زنجیره کیفیت در یک کارخانه مواد غذایی (روی مراحل کلیک کنید)</h3>
+                        </div>
+                    </div>
+                    <div class="chain-steps" id="foodChainSteps">
+                        <button class="chain-step-btn active" onclick="selectChainStep(0, this)">
+                            <span>۱. مواد اولیه</span>
+                        </button>
+                        <button class="chain-step-btn" onclick="selectChainStep(1, this)">
+                            <span>۲. فرآیند تولید</span>
+                        </button>
+                        <button class="chain-step-btn" onclick="selectChainStep(2, this)">
+                            <span>۳. بسته‌بندی</span>
+                        </button>
+                        <button class="chain-step-btn" onclick="selectChainStep(3, this)">
+                            <span>۴. شرایط نگهداری</span>
+                        </button>
+                        <button class="chain-step-btn" onclick="selectChainStep(4, this)">
+                            <span>۵. محصول نهایی</span>
+                        </button>
+                    </div>
+                    <div class="chain-detail-panel" id="foodChainDetail">
+                        <strong>بررسی مواد اولیه:</strong> کنترل سلامت، تازگی و استانداردهای بهداشتی مواد ورودی پیش از ورود به خط تولید، تا از بروز نقص در منبع جلوگیری شود.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۳: اصول اصلی مدیریت کیفیت جامع
+             ====================================================================== -->
+        <section class="slide" data-slide="3" aria-label="اسلاید سوم: اصول اصلی TQM">
+            <div class="slide-inner">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <span class="slide-badge" style="margin-bottom: 0.35rem;">پایه‌های فکری TQM</span>
+                        <h2 class="slide-title">اصول اصلی مدیریت کیفیت جامع</h2>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">روی هر اصل کلیک کنید</span>
+                </div>
+
+                <div class="principles-grid" id="principlesGrid">
+                    <div class="principle-card selected" onclick="highlightPrinciple(this, 'شناخت دقیق نیازها، خواسته‌ها و انتظارات مشتریان به‌عنوان قطب‌نمای اصلی سازمان.')">
+                        <div class="principle-num">۱</div>
+                        <h3>مشتری‌مداری</h3>
+                        <p>شناخت نیازها و انتظارات مشتریان.</p>
+                    </div>
+                    <div class="principle-card" onclick="highlightPrinciple(this, 'همکاری و درگیرسازی تمام افراد سازمان در سطوح مختلف برای ارتقای مستمر کیفیت.')">
+                        <div class="principle-num">۲</div>
+                        <h3>مشارکت کارکنان</h3>
+                        <p>همکاری تمام افراد سازمان برای ارتقای کیفیت.</p>
+                    </div>
+                    <div class="principle-card" onclick="highlightPrinciple(this, 'تلاش همیشگی و گام‌به‌گام برای بهتر شدن فرآیندها، محصولات و خدمات.')">
+                        <div class="principle-num">۳</div>
+                        <h3>بهبود مستمر</h3>
+                        <p>تلاش همیشگی برای بهتر شدن فرآیندها.</p>
+                    </div>
+                    <div class="principle-card" onclick="highlightPrinciple(this, 'استفاده از داده‌ها و تحلیل‌های واقعی به جای حدس و گمان در تصمیم‌گیری‌های مدیریتی.')">
+                        <div class="principle-num">۴</div>
+                        <h3>تصمیم‌گیری بر اساس اطلاعات</h3>
+                        <p>استفاده از داده‌ها به جای حدس و گمان.</p>
+                    </div>
+                    <div class="principle-card" onclick="highlightPrinciple(this, 'نگاه سیستمی به مراحل انجام کار، کنترل و بهینه‌سازی جریان فعالیت‌ها.')">
+                        <div class="principle-num">۵</div>
+                        <h3>مدیریت فرآیندها</h3>
+                        <p>کنترل و بهبود مراحل انجام کار.</p>
+                    </div>
+                </div>
+
+                <div class="card" id="principleFocusNote" style="background: var(--bg-canvas); border-right: 4px solid var(--accent-teal); padding: 0.75rem 1.1rem; font-size: 0.9rem;">
+                    <strong>تمرکز اصل انتخاب‌شده:</strong> شناخت دقیق نیازها، خواسته‌ها و انتظارات مشتریان به‌عنوان قطب‌نمای اصلی سازمان.
+                </div>
+
+                <div class="example-box">
+                    <div class="example-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    </div>
+                    <div class="example-content">
+                        <h4>مثال عملی: فروشگاه اینترنتی</h4>
+                        <p>یک فروشگاه اینترنتی با بررسی داده‌های نظرات مشتریان <strong>(تصمیم‌گیری بر اساس اطلاعات)</strong> متوجه می‌شود تأخیر در ارسال سفارش‌ها مشکل اصلی است؛ بنابراین فرآیند بسته‌بندی و ارسال را اصلاح می‌کند <strong>(مدیریت فرآیندها و مشتری‌مداری)</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۴: نقش مشتری در مدیریت کیفیت جامع (مقایسه تعاملی قبل و بعد)
+             ====================================================================== -->
+        <section class="slide" data-slide="4" aria-label="اسلاید چهارم: نقش مشتری در TQM">
+            <div class="slide-inner">
+                <div>
+                    <span class="slide-badge" style="margin-bottom: 0.35rem;">محور تصمیم‌گیری سازمانی</span>
+                    <h2 class="slide-title">نقش مشتری در مدیریت کیفیت جامع</h2>
+                </div>
+
+                <div class="customer-layout">
+                    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem;">چرا مشتری نقطه آغاز کیفیت است؟</h3>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65;">
+                                در TQM مشتری محور اصلی تصمیم‌گیری است. سازمان باید محصول یا خدمتی ارائه دهد که دقیقاً با نیازها و انتظارات مشتری هماهنگ باشد.
+                            </p>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-top: 0.85rem;">پیامدهای کلیدی رضایت مشتری:</div>
+                            <div class="outcomes-list">
+                                <div class="outcome-badge"><span class="outcome-dot"></span> افزایش وفاداری مشتریان</div>
+                                <div class="outcome-badge"><span class="outcome-dot"></span> افزایش خرید مجدد</div>
+                                <div class="outcome-badge"><span class="outcome-dot"></span> ارتقای اعتبار و برند سازمان</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شبیه‌ساز قبل و بعد مثال رستوران -->
+                    <div class="before-after-card">
+                        <div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem;">
+                                <span style="font-weight: 800; font-size: 0.98rem;">مثال عملی: اصلاح فرآیند در یک رستوران</span>
+                                <span style="font-size: 0.78rem; background: var(--accent-amber-soft); color: #92400e; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 700;">مقایسه وضعیت</span>
+                            </div>
+                            <div class="toggle-switch-wrap">
+                                <button class="mode-btn active-before" id="btnBefore" onclick="setRestaurantMode('before')">وضعیت قبل (بدون بازخورد)</button>
+                                <button class="mode-btn" id="btnAfter" onclick="setRestaurantMode('after')">وضعیت بعد (اصلاح با TQM)</button>
+                            </div>
+                        </div>
+
+                        <div class="restaurant-metrics">
+                            <div class="metric-box">
+                                <div class="metric-val" id="waitTimeVal" style="color: var(--accent-rose);">۴۵ دقیقه</div>
+                                <div style="font-size: 0.82rem; color: var(--text-muted);">میانگین زمان آماده‌سازی غذا</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-val" id="satisfactionVal" style="color: var(--accent-rose);">۵۸٪</div>
+                                <div style="font-size: 0.82rem; color: var(--text-muted);">شاخص رضایت و بازگشت مشتری</div>
+                            </div>
+                        </div>
+
+                        <div id="restaurantDesc" style="background: var(--accent-rose-soft); color: #881337; padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.88rem; line-height: 1.6;">
+                            <strong>مشکل شناسایی‌شده:</strong> طولانی بودن زمان آماده‌سازی غذا باعث نارضایتی مشتریان و کاهش مراجعه مجدد شده بود.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۵: بهبود مستمر و چرخه PDCA
+             ====================================================================== -->
+        <section class="slide" data-slide="5" aria-label="اسلاید پنجم: چرخه PDCA">
+            <div class="slide-inner">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <span class="slide-badge" style="margin-bottom: 0.35rem;">موتور محرک بهبود مستمر</span>
+                        <h2 class="slide-title">بهبود مستمر و چرخه PDCA</h2>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">روی هر مرحله از چرخه کلیک کنید</span>
+                </div>
+
+                <div class="pdca-grid">
+                    <div class="pdca-wheel">
+                        <div class="pdca-quadrant active" data-step="0" onclick="selectPdcaStep(0, this)">
+                            <div class="pdca-letter">P</div>
+                            <div style="font-weight: 800; font-size: 0.95rem;">Plan (برنامه‌ریزی)</div>
+                            <div style="font-size: 0.78rem; opacity: 0.8; margin-top: 0.2rem;">شناسایی مشکل و راه‌حل</div>
+                        </div>
+                        <div class="pdca-quadrant" data-step="1" onclick="selectPdcaStep(1, this)">
+                            <div class="pdca-letter">D</div>
+                            <div style="font-weight: 800; font-size: 0.95rem;">Do (اجرا)</div>
+                            <div style="font-size: 0.78rem; opacity: 0.8; margin-top: 0.2rem;">اجرا در مقیاس محدود</div>
+                        </div>
+                        <div class="pdca-quadrant" data-step="3" onclick="selectPdcaStep(3, this)">
+                            <div class="pdca-letter">A</div>
+                            <div style="font-weight: 800; font-size: 0.95rem;">Act (اقدام)</div>
+                            <div style="font-size: 0.78rem; opacity: 0.8; margin-top: 0.2rem;">تثبیت یا اصلاح راه‌حل</div>
+                        </div>
+                        <div class="pdca-quadrant" data-step="2" onclick="selectPdcaStep(2, this)">
+                            <div class="pdca-letter">C</div>
+                            <div style="font-weight: 800; font-size: 0.95rem;">Check (بررسی)</div>
+                            <div style="font-size: 0.78rem; opacity: 0.8; margin-top: 0.2rem;">ارزیابی نتایج اجرا</div>
+                        </div>
+                    </div>
+
+                    <div class="pdca-info-panel">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span id="pdcaStepBadge" style="background: var(--accent-blue-soft); color: var(--accent-blue); padding: 0.28rem 0.75rem; border-radius: 999px; font-weight: 800; font-size: 0.82rem;">گام ۱ از ۴</span>
+                            <button onclick="nextPdcaStep()" style="background: var(--bg-canvas); border: 1px solid var(--border-color); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">مرحله بعدی چرخه ←</button>
+                        </div>
+                        <h3 id="pdcaTitle" style="font-size: 1.2rem; color: var(--primary);">۱. Plan (برنامه‌ریزی)</h3>
+                        <p id="pdcaTheory" style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.65;">
+                            شناسایی دقیق مشکل، تحلیل ریشه‌های آن و طراحی راه‌حل پیشنهادی برای بهبود فرآیند.
+                        </p>
+                        <div class="example-box" style="margin-top: 0.2rem;">
+                            <div class="example-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                            </div>
+                            <div class="example-content">
+                                <h4>تطبیق با مثال شرکت تولیدی:</h4>
+                                <p id="pdcaExample">تعداد محصولات معیوب در خط تولید زیاد است؛ در این مرحله علت اصلی نقص شناسایی و روش جدید تولید طراحی می‌شود.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۶: ابزارهای کاربردی مدیریت کیفیت جامع (شمایل گرافیکی هر ۵ ابزار)
+             ====================================================================== -->
+        <section class="slide" data-slide="6" aria-label="اسلاید ششم: ابزارهای کیفیت">
+            <div class="slide-inner">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <span class="slide-badge" style="margin-bottom: 0.35rem;">جعبه ابزار کنترل کیفیت</span>
+                        <h2 class="slide-title">ابزارهای کاربردی مدیریت کیفیت جامع</h2>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">برای مشاهده شمایل و کاربرد، هر ابزار را انتخاب کنید</span>
+                </div>
+
+                <!-- نوار افقی انتخاب ۵ ابزار -->
+                <div class="tools-tabs-bar">
+                    <button class="tool-tab-pill active" onclick="selectTool(0, this)">
+                        <span class="tool-pill-title">۱. نمودار پارتو</span>
+                        <span class="tool-pill-sub">مهم‌ترین عوامل مشکل</span>
+                    </button>
+                    <button class="tool-tab-pill" onclick="selectTool(1, this)">
+                        <span class="tool-pill-title">۲. علت و معلول</span>
+                        <span class="tool-pill-sub">ریشه‌یابی مشکلات</span>
+                    </button>
+                    <button class="tool-tab-pill" onclick="selectTool(2, this)">
+                        <span class="tool-pill-title">۳. نمودار کنترل</span>
+                        <span class="tool-pill-sub">بررسی ثبات فرآیند</span>
+                    </button>
+                    <button class="tool-tab-pill" onclick="selectTool(3, this)">
+                        <span class="tool-pill-title">۴. برگه ثبت اطلاعات</span>
+                        <span class="tool-pill-sub">جمع‌آوری داده خطاها</span>
+                    </button>
+                    <button class="tool-tab-pill" onclick="selectTool(4, this)">
+                        <span class="tool-pill-title">۵. هیستوگرام</span>
+                        <span class="tool-pill-sub">توزیع و تغییرات کیفیت</span>
+                    </button>
+                </div>
+
+                <!-- بخش دو ستونی: کارت توضیح ابزار انتخاب‌شده + شمایل گرافیکی ابزار -->
+                <div class="tools-showcase-grid">
+                    <div class="tool-info-box">
+                        <div>
+                            <span id="toolBadgeTag" style="background: var(--accent-blue-soft); color: var(--accent-blue); padding: 0.22rem 0.65rem; border-radius: 6px; font-size: 0.78rem; font-weight: 800;">ابزار اولویت‌بندی (اصل ۸۰/۲۰)</span>
+                            <h3 id="toolVisualTitle" style="font-size: 1.08rem; font-weight: 800; color: var(--primary); margin-top: 0.55rem;">نمودار پارتو (Pareto Chart)</h3>
+                            <p id="toolVisualDesc" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; margin-top: 0.4rem;">
+                                ابزاری برای شناسایی مهم‌ترین عوامل ایجاد مشکل؛ این نمودار نشان می‌دهد بخش عمده مشکلات (حدود ۸۰٪) ناشی از تعداد محدودی از علل کلیدی (حدود ۲۰٪) هستند.
+                            </p>
+                        </div>
+                        <div style="background: var(--bg-canvas); padding: 0.75rem 0.9rem; border-radius: 10px; font-size: 0.85rem; color: var(--primary); border: 1px solid var(--border-color);">
+                            <strong>کاربرد کلیدی:</strong> <span id="toolKeyUse">جلوگیری از اتلاف منابع روی مسائل جزئی و تمرکز بر بحرانی‌ترین عامل.</span>
+                        </div>
+                    </div>
+
+                    <!-- نمایش شمایل و شکل گرافیکی ابزار انتخاب‌شده -->
+                    <div class="pareto-card">
+                        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                            <h3 id="toolDiagramCaption" style="font-size: 0.95rem; font-weight: 800; color: var(--primary);">شمایل گرافیکی: نمودار پارتو (ستون‌های نزولی + منحنی تجمعی)</h3>
+                            <span style="background: var(--accent-teal-soft); color: var(--accent-teal-dark); padding: 0.18rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 800;">نمای شماتیک</span>
+                        </div>
+
+                        <div class="tool-diagram-wrap" id="toolDiagramContainer">
+                            <!-- شمایل هر ابزار با جاوااسکریپت در این بخش ترسیم می‌شود -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۷: نقش کارکنان و مدیریت در TQM (تمرین Drag & Drop با ۴ مورد کلیدی)
+             ====================================================================== -->
+        <section class="slide" data-slide="7" aria-label="اسلاید هفتم: نقش کارکنان و مدیریت">
+            <div class="slide-inner">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <span class="slide-badge" style="margin-bottom: 0.35rem;">هم‌افزایی سازمانی</span>
+                        <h2 class="slide-title">نقش کارکنان و مدیریت در TQM</h2>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">کارت‌ها را بکشید (Drag & Drop) و در ستون مناسب رها کنید</span>
+                </div>
+
+                <div class="roles-game-wrap">
+                    <div class="tasks-pool">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem;">
+                                <strong style="font-size: 0.9rem;">وظایف کلیدی (بکشید و رها کنید):</strong>
+                                <button onclick="autoCompleteRoles()" style="background: var(--accent-teal-soft); color: var(--accent-teal-dark); border: none; padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">نمایش پاسخ</button>
+                            </div>
+                            <div id="roleChipsContainer" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                                <!-- ۴ آیتم با جاوااسکریپت رندر می‌شوند -->
+                            </div>
+                        </div>
+                        <div id="roleFeedback" style="font-size: 0.8rem; color: var(--text-muted); min-height: 1.2rem;"></div>
+                    </div>
+
+                    <div class="role-buckets">
+                        <div class="role-bucket" id="managerBucket"
+                             ondragover="handleDragOver(event, this)"
+                             ondragleave="handleDragLeave(this)"
+                             ondrop="handleDrop(event, 'manager', this)"
+                             onclick="assignToBucket('manager')">
+                            <div class="bucket-title" style="color: var(--primary);">
+                                <span>👔 وظایف مدیران</span>
+                                <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">محل رها کردن</span>
+                            </div>
+                            <div id="managerBucketList" style="display: flex; flex-direction: column; gap: 0.4rem;"></div>
+                        </div>
+
+                        <div class="role-bucket" id="employeeBucket"
+                             ondragover="handleDragOver(event, this)"
+                             ondragleave="handleDragLeave(this)"
+                             ondrop="handleDrop(event, 'employee', this)"
+                             onclick="assignToBucket('employee')">
+                            <div class="bucket-title" style="color: var(--accent-teal-dark);">
+                                <span>👷‍♀️ وظایف کارکنان</span>
+                                <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">محل رها کردن</span>
+                            </div>
+                            <div id="employeeBucketList" style="display: flex; flex-direction: column; gap: 0.4rem;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="example-content">
+                        <h4>مثال عملی: بیمارستان</h4>
+                        <p>در یک بیمارستان، پرستاران با مشارکت در جلسات بهبود کیفیت، مشکلات مربوط به تحویل دارو و ثبت اطلاعات بیماران را شناسایی کرده و برای کاهش خطاها پیشنهاد اصلاحی ارائه می‌کنند.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۸: مزایا، چالش‌ها و سنجش کوتاه یادگیری
+             ====================================================================== -->
+        <section class="slide" data-slide="8" aria-label="اسلاید هشتم: مزایا و چالش‌ها">
+            <div class="slide-inner">
+                <div>
+                    <span class="slide-badge" style="margin-bottom: 0.35rem;">ارزیابی جامع</span>
+                    <h2 class="slide-title">مزایا و چالش‌های مدیریت کیفیت جامع</h2>
+                </div>
+
+                <div class="pros-cons-grid">
+                    <!-- ستون مزایا -->
+                    <div class="card" style="border-top: 4px solid var(--accent-teal);">
+                        <h3 style="font-size: 1rem; color: var(--accent-teal-dark);">مزایای اجرای TQM</h3>
+                        <ul class="list-clean">
+                            <li><strong style="color: var(--accent-teal);">+</strong> افزایش رضایت مشتریان</li>
+                            <li><strong style="color: var(--accent-teal);">+</strong> کاهش ضایعات و هزینه‌های تولید</li>
+                            <li><strong style="color: var(--accent-teal);">+</strong> کاهش خطا و دوباره‌کاری</li>
+                            <li><strong style="color: var(--accent-teal);">+</strong> افزایش بهره‌وری کارکنان</li>
+                            <li><strong style="color: var(--accent-teal);">+</strong> بهبود اعتبار و رقابت‌پذیری سازمان</li>
+                        </ul>
+                    </div>
+
+                    <!-- ستون چالش‌ها -->
+                    <div class="card" style="border-top: 4px solid var(--accent-amber);">
+                        <h3 style="font-size: 1rem; color: #b45309;">چالش‌های پیاده‌سازی</h3>
+                        <ul class="list-clean">
+                            <li><strong style="color: var(--accent-amber);">!</strong> مقاومت کارکنان در برابر تغییر</li>
+                            <li><strong style="color: var(--accent-amber);">!</strong> نیاز به آموزش مداوم و زمان</li>
+                            <li><strong style="color: var(--accent-amber);">!</strong> هزینه‌های اولیه پیاده‌سازی</li>
+                            <li><strong style="color: var(--accent-amber);">!</strong> نبود حمایت کافی از طرف مدیریت</li>
+                        </ul>
+                    </div>
+
+                    <!-- مینی کوییز سنجش یادگیری -->
+                    <div class="quiz-card">
+                        <div>
+                            <span style="background: rgba(255,255,255,0.16); padding: 0.18rem 0.55rem; border-radius: 6px; font-size: 0.75rem;">سنجش سریع یادگیری</span>
+                            <h3 style="font-size: 0.94rem; margin-top: 0.45rem; line-height: 1.5;">در شرکت خودروسازی، کاهش خطاهای مونتاژ با TQM چه چالش اولیه‌ای دارد؟</h3>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                            <button class="quiz-option" onclick="checkQuiz(this, false)">حذف کامل نیاز به آموزش کارکنان</button>
+                            <button class="quiz-option" onclick="checkQuiz(this, true)">هزینه اولیه برای آموزش و اصلاح فرآیندها</button>
+                            <button class="quiz-option" onclick="checkQuiz(this, false)">افزایش دوباره‌کاری در خط مونتاژ</button>
+                        </div>
+                        <div id="quizFeedback" style="font-size: 0.8rem; color: #fde68a; min-height: 1.1rem;"></div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <div class="example-content">
+                        <h4>مثال عملی: شرکت خودروسازی</h4>
+                        <p>یک شرکت خودروسازی با اجرای مدیریت کیفیت جامع، خطاهای مونتاژ را به‌طور چشمگیری کاهش می‌دهد؛ اما در ابتدای کار باید برای آموزش کارکنان و اصلاح فرآیندها هزینه کند.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             اسلاید ۹: جمع‌بندی و نتیجه‌گیری
+             ====================================================================== -->
+        <section class="slide" data-slide="9" aria-label="اسلاید نهم: جمع‌بندی">
+            <div class="slide-inner">
+                <div>
+                    <span class="slide-badge" style="margin-bottom: 0.35rem;">جمع‌بندی و نتیجه‌گیری</span>
+                    <h2 class="slide-title">TQM؛ یک فرهنگ سازمانی پایدار</h2>
+                    <p class="slide-lead" style="margin-top: 0.35rem;">
+                        مدیریت کیفیت جامع یک روش مقطعی برای کنترل محصولات نیست، بلکه یک فرهنگ سازمانی برای بهبود مستمر است که موفقیت آن به سه عامل اساسی وابسته است:
+                    </p>
+                </div>
+
+                <div class="pillars-three">
+                    <div class="pillar-final-card">
+                        <div style="font-size: 1.4rem; font-weight: 900; color: var(--accent-teal); margin-bottom: 0.25rem;">۰۱</div>
+                        <h3 style="font-size: 0.98rem; margin-bottom: 0.25rem;">توجه واقعی به نیازهای مشتری</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">قرار دادن رضایت مشتری در مرکز تمام تصمیم‌ها</p>
+                    </div>
+                    <div class="pillar-final-card">
+                        <div style="font-size: 1.4rem; font-weight: 900; color: var(--accent-teal); margin-bottom: 0.25rem;">۰۲</div>
+                        <h3 style="font-size: 0.98rem; margin-bottom: 0.25rem;">مشارکت و آموزش تمام کارکنان</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">توانمندسازی همه افراد برای شناسایی و حل مسائل</p>
+                    </div>
+                    <div class="pillar-final-card">
+                        <div style="font-size: 1.4rem; font-weight: 900; color: var(--accent-teal); margin-bottom: 0.25rem;">۰۳</div>
+                        <h3 style="font-size: 0.98rem; margin-bottom: 0.25rem;">تعهد مدیریت به بهبود مستمر</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">حمایت رهبری سازمان و تأمین منابع برای تداوم کیفیت</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--accent-teal-soft); border-color: #99f6e4; text-align: center; padding: 0.85rem 1.1rem;">
+                    <p style="font-size: 0.95rem; font-weight: 700; color: var(--accent-teal-dark);">
+                        نتیجه‌گیری: سازمانی موفق‌تر است که کیفیت را فقط در محصول نهایی جست‌وجو نکند، بلکه در تمام مراحل فعالیت خود به آن توجه داشته باشد.
+                    </p>
+                </div>
+
+                <div class="closing-quote">
+                    <blockquote>«کیفیت مسئولیت یک واحد خاص نیست؛ بلکه مسئولیت تمام اعضای سازمان است.»</blockquote>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- کنترلرهای ناوبری ظریف پایین صفحه -->
+    <nav class="nav-dock" aria-label="کنترل اسلایدها">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()" title="اسلاید قبلی (جهت راست)" aria-label="اسلاید قبلی">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <span class="slide-counter" id="slideCounter">۱ / ۹</span>
+
+        <button class="nav-btn primary-nav" id="nextBtn" onclick="nextSlide()" title="اسلاید بعدی (جهت چپ / Space)" aria-label="اسلاید بعدی">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-btn" onclick="goToSlide(1)" title="شروع مجدد از اسلاید اول" aria-label="شروع مجدد">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+
+        <button class="nav-btn" onclick="toggleFullscreen()" title="حالت تمام‌صفحه (Fullscreen)" aria-label="تمام صفحه">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+    </nav>
+
+    <script>
+        /* ==========================================================================
+           ۱. مدیریت جابه‌جایی بین اسلایدها، نوار پیشرفت، کیبورد و لمس
+           ========================================================================== */
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 1;
+
+        function toPersianDigits(num) {
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return num.toString().replace(/\d/g, x => persianDigits[x]);
+        }
+
+        function updatePresentation() {
+            slides.forEach((slide, index) => {
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // به‌روزرسانی شمارنده و نوار پیشرفت
+            document.getElementById('slideCounter').textContent = `${toPersianDigits(currentSlide)} / ${toPersianDigits(totalSlides)}`;
+            const progressPercent = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+
+            // وضعیت دکمه‌های قبلی و بعدی
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updatePresentation();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updatePresentation();
+            }
+        }
+
+        function goToSlide(slideNumber) {
+            if (slideNumber >= 1 && slideNumber <= totalSlides) {
+                currentSlide = slideNumber;
+                updatePresentation();
+            }
+        }
+
+        // پشتیبانی از کیبورد (در محیط RTL: کلید چپ = بعدی، کلید راست = قبلی)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                goToSlide(1);
+            } else if (e.key === 'End') {
+                goToSlide(totalSlides);
+            }
+        });
+
+        // پشتیبانی از Swipe در موبایل و تبلت
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 60) {
+                // در RTL کشیدن به راست یعنی رفتن به اسلاید بعدی
+                if (diff < 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        // حالت تمام‌صفحه
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        /* ==========================================================================
+           ۲. تعامل اسلاید ۲: زنجیره کیفیت کارخانه مواد غذایی
+           ========================================================================== */
+        const foodChainData = [
+            "<strong>بررسی مواد اولیه:</strong> کنترل سلامت، تازگی و استانداردهای بهداشتی مواد ورودی پیش از ورود به خط تولید، تا از بروز نقص در منبع جلوگیری شود.",
+            "<strong>کنترل فرآیند تولید:</strong> پایش دما، زمان پخت و بهداشت تجهیزات در حین تولید توسط اپراتورها برای تضمین یکنواختی کیفیت.",
+            "<strong>استاندارد بسته‌بندی:</strong> اطمینان از نفوذناپذیری، درج صحیح تاریخ تولید و انقضا و حفاظت فیزیکی از محصول.",
+            "<strong>شرایط نگهداری و انبارش:</strong> کنترل دقیق دما و رطوبت انبارها و زنجیره توزیع تا زمان رسیدن محصول به دست مصرف‌کننده.",
+            "<strong>محصول نهایی:</strong> نتیجه طبیعی کنترل کیفیت در تمام مراحل قبل؛ محصولی سالم، استاندارد و مطابق با انتظار مشتری."
+        ];
+
+        function selectChainStep(index, btnElement) {
+            document.querySelectorAll('#foodChainSteps .chain-step-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById('foodChainDetail').innerHTML = foodChainData[index];
+        }
+
+        /* ==========================================================================
+           ۳. تعامل اسلاید ۳: اصول ۵گانه TQM
+           ========================================================================== */
+        function highlightPrinciple(cardElement, detailText) {
+            document.querySelectorAll('#principlesGrid .principle-card').forEach(c => c.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            document.getElementById('principleFocusNote').innerHTML = `<strong>تمرکز اصل انتخاب‌شده:</strong> ${detailText}`;
+        }
+
+        /* ==========================================================================
+           ۴. تعامل اسلاید ۴: مقایسه قبل و بعد رستوران
+           ========================================================================== */
+        function setRestaurantMode(mode) {
+            const btnBefore = document.getElementById('btnBefore');
+            const btnAfter = document.getElementById('btnAfter');
+            const waitTime = document.getElementById('waitTimeVal');
+            const satisfaction = document.getElementById('satisfactionVal');
+            const desc = document.getElementById('restaurantDesc');
+
+            if (mode === 'before') {
+                btnBefore.className = 'mode-btn active-before';
+                btnAfter.className = 'mode-btn';
+                waitTime.textContent = '۴۵ دقیقه';
+                waitTime.style.color = 'var(--accent-rose)';
+                satisfaction.textContent = '۵۸٪';
+                satisfaction.style.color = 'var(--accent-rose)';
+                desc.style.background = 'var(--accent-rose-soft)';
+                desc.style.color = '#881337';
+                desc.innerHTML = '<strong>مشکل شناسایی‌شده:</strong> طولانی بودن زمان آماده‌سازی غذا باعث نارضایتی مشتریان و کاهش مراجعه مجدد شده بود.';
+            } else {
+                btnBefore.className = 'mode-btn';
+                btnAfter.className = 'mode-btn active-after';
+                waitTime.textContent = '۱۸ دقیقه';
+                waitTime.style.color = 'var(--accent-teal)';
+                satisfaction.textContent = '۹۴٪';
+                satisfaction.style.color = 'var(--accent-teal)';
+                desc.style.background = 'var(--accent-teal-soft)';
+                desc.style.color = 'var(--accent-teal-dark)';
+                desc.innerHTML = '<strong>اقدام اصلاحی با TQM:</strong> با دریافت بازخورد مشتریان و اصلاح فرآیند سفارش‌گیری و هماهنگی آشپزخانه، زمان انتظار ۶۰٪ کاهش یافت و وفاداری مشتریان افزایش پیدا کرد.';
+            }
+        }
+
+        /* ==========================================================================
+           ۵. تعامل اسلاید ۵: چرخه PDCA
+           ========================================================================== */
+        const pdcaSteps = [
+            {
+                badge: 'گام ۱ از ۴',
+                title: '۱. Plan (برنامه‌ریزی)',
+                theory: 'شناسایی دقیق مشکل، تحلیل ریشه‌های آن و طراحی راه‌حل پیشنهادی برای بهبود فرآیند.',
+                example: 'تعداد محصولات معیوب در خط تولید زیاد است؛ در این مرحله علت اصلی نقص شناسایی و روش جدید تولید طراحی می‌شود.'
+            },
+            {
+                badge: 'گام ۲ از ۴',
+                title: '۲. Do (اجرا)',
+                theory: 'اجرای آزمایشی راه‌حل طراحی‌شده در مقیاس کوچک و کنترل‌شده برای کاهش ریسک.',
+                example: 'روش جدید تولید ابتدا به‌صورت آزمایشی روی یک بخش محدود از خط تولید اجرا می‌شود.'
+            },
+            {
+                badge: 'گام ۳ از ۴',
+                title: '۳. Check (بررسی)',
+                theory: 'اندازه‌گیری و ارزیابی نتایج حاصل از اجرای آزمایشی و مقایسه آن با اهداف تعیین‌شده.',
+                example: 'نرخ محصولات معیوب پس از اجرای آزمایشی اندازه‌گیری و بررسی می‌شود تا میزان اثربخشی روش جدید مشخص گردد.'
+            },
+            {
+                badge: 'گام ۴ از ۴',
+                title: '۴. Act (اقدام)',
+                theory: 'استانداردسازی و تثبیت راه‌حل موفق در کل سازمان یا بازنگری و اصلاح مجدد در صورت نیاز.',
+                example: 'در صورت موفقیت و کاهش ضایعات، روش جدید به‌عنوان استاندارد در کل خط تولید شرکت اجرا خواهد شد.'
+            }
+        ];
+
+        let currentPdca = 0;
+
+        function selectPdcaStep(index, element) {
+            currentPdca = index;
+            document.querySelectorAll('.pdca-quadrant').forEach(q => q.classList.remove('active'));
+            if (element) {
+                element.classList.add('active');
+            } else {
+                document.querySelector(`.pdca-quadrant[data-step="${index}"]`).classList.add('active');
+            }
+
+            document.getElementById('pdcaStepBadge').textContent = pdcaSteps[index].badge;
+            document.getElementById('pdcaTitle').textContent = pdcaSteps[index].title;
+            document.getElementById('pdcaTheory').textContent = pdcaSteps[index].theory;
+            document.getElementById('pdcaExample').textContent = pdcaSteps[index].example;
+        }
+
+        function nextPdcaStep() {
+            const next = (currentPdca + 1) % 4;
+            selectPdcaStep(next, null);
+        }
+
+        /* ==========================================================================
+           ۶. تعامل اسلاید ۶: ابزارهای کیفیت و ترسیم شمایل هر ابزار
+           ========================================================================== */
+        const toolsDetails = [
+            {
+                tag: 'ابزار اولویت‌بندی (اصل ۸۰/۲۰)',
+                title: 'نمودار پارتو (Pareto Chart)',
+                desc: 'ابزاری برای شناسایی مهم‌ترین عوامل ایجاد مشکل؛ این نمودار نشان می‌دهد بخش عمده مشکلات (حدود ۸۰٪) ناشی از تعداد محدودی از علل کلیدی (حدود ۲۰٪) هستند.',
+                keyUse: 'جلوگیری از اتلاف منابع روی مسائل جزئی و تمرکز بر بحرانی‌ترین عامل.',
+                caption: 'شمایل گرافیکی: نمودار پارتو (ستون‌های نزولی + منحنی تجمعی)',
+                diagram: `
+                    <svg viewBox="0 0 360 160" aria-label="نمودار پارتو">
+                        <line x1="35" y1="135" x2="330" y2="135" stroke="#94a3b8" stroke-width="2"/>
+                        <line x1="35" y1="20" x2="35" y2="135" stroke="#94a3b8" stroke-width="2"/>
+                        <rect x="55" y="40" width="42" height="95" rx="4" fill="#e11d48"/>
+                        <rect x="115" y="75" width="42" height="60" rx="4" fill="#d97706"/>
+                        <rect x="175" y="102" width="42" height="33" rx="4" fill="#2563eb"/>
+                        <rect x="235" y="118" width="42" height="17" rx="4" fill="#64748b"/>
+                        <polyline points="76,45 136,30 196,22 256,18" fill="none" stroke="#0d9488" stroke-width="3"/>
+                        <circle cx="76" cy="45" r="4.5" fill="#0d9488"/>
+                        <circle cx="136" cy="30" r="4.5" fill="#0d9488"/>
+                        <circle cx="196" cy="22" r="4.5" fill="#0d9488"/>
+                        <circle cx="256" cy="18" r="4.5" fill="#0d9488"/>
+                        <text x="76" y="150" font-size="10" text-anchor="middle" fill="#334155">عامل ۱</text>
+                        <text x="136" y="150" font-size="10" text-anchor="middle" fill="#334155">عامل ۲</text>
+                        <text x="196" y="150" font-size="10" text-anchor="middle" fill="#334155">عامل ۳</text>
+                        <text x="256" y="150" font-size="10" text-anchor="middle" fill="#334155">عامل ۴</text>
+                        <text x="295" y="22" font-size="10" font-weight="bold" fill="#0f766e">منحنی تجمعی</text>
+                    </svg>
+                `
+            },
+            {
+                tag: 'ابزار ریشه‌یابی (استخوان ماهی)',
+                title: 'نمودار علت و معلول (Ishikawa)',
+                desc: 'برای پیدا کردن ریشه مشکلات و دسته‌بندی علل احتمالی در حوزه‌های ماشین‌آلات، مواد اولیه، نیروی انسانی و روش‌های انجام کار استفاده می‌شود.',
+                keyUse: 'شناخت ریشه واقعی نقص‌ها به جای برخورد سطحی با علائم مشکل.',
+                caption: 'شمایل گرافیکی: نمودار استخوان ماهی (علت‌ها ← معلول)',
+                diagram: `
+                    <svg viewBox="0 0 360 160" aria-label="نمودار علت و معلول">
+                        <line x1="25" y1="80" x2="265" y2="80" stroke="#0f172a" stroke-width="3"/>
+                        <polygon points="265,73 278,80 265,87" fill="#0f172a"/>
+                        <rect x="280" y="60" width="68" height="40" rx="8" fill="#e11d48"/>
+                        <text x="314" y="84" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">مشکل (معلول)</text>
+                        <line x1="85" y1="25" x2="120" y2="80" stroke="#0d9488" stroke-width="2.5"/>
+                        <text x="80" y="18" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#0f766e">مواد اولیه</text>
+                        <line x1="185" y1="25" x2="220" y2="80" stroke="#0d9488" stroke-width="2.5"/>
+                        <text x="180" y="18" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#0f766e">ماشین‌آلات</text>
+                        <line x1="85" y1="135" x2="120" y2="80" stroke="#2563eb" stroke-width="2.5"/>
+                        <text x="80" y="150" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1d4ed8">نیروی انسانی</text>
+                        <line x1="185" y1="135" x2="220" y2="80" stroke="#2563eb" stroke-width="2.5"/>
+                        <text x="180" y="150" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1d4ed8">روش انجام کار</text>
+                    </svg>
+                `
+            },
+            {
+                tag: 'ابزار پایش مستمر',
+                title: 'نمودار کنترل (Control Chart)',
+                desc: 'برای بررسی ثبات فرآیند تولید در طول زمان و تشخیص اینکه آیا نوسانات فرآیند در محدوده مجاز قرار دارند یا نیاز به مداخله فوری است.',
+                keyUse: 'پیشگیری از تولید محصول معیوب پیش از خروج فرآیند از کنترل.',
+                caption: 'شمایل گرافیکی: حدود کنترل بالا (UCL)، خط میانی و پایین (LCL)',
+                diagram: `
+                    <svg viewBox="0 0 360 160" aria-label="نمودار کنترل">
+                        <line x1="45" y1="28" x2="335" y2="28" stroke="#e11d48" stroke-width="2" stroke-dasharray="6,4"/>
+                        <text x="24" y="32" font-size="9.5" font-weight="bold" fill="#e11d48">UCL</text>
+                        <line x1="45" y1="80" x2="335" y2="80" stroke="#0d9488" stroke-width="2"/>
+                        <text x="24" y="84" font-size="9.5" font-weight="bold" fill="#0f766e">CL</text>
+                        <line x1="45" y1="132" x2="335" y2="132" stroke="#e11d48" stroke-width="2" stroke-dasharray="6,4"/>
+                        <text x="24" y="136" font-size="9.5" font-weight="bold" fill="#e11d48">LCL</text>
+                        <polyline points="55,85 95,62 135,96 175,70 215,88 255,55 295,78 325,68" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                        <circle cx="55" cy="85" r="4" fill="#2563eb"/>
+                        <circle cx="95" cy="62" r="4" fill="#2563eb"/>
+                        <circle cx="135" cy="96" r="4" fill="#2563eb"/>
+                        <circle cx="175" cy="70" r="4" fill="#2563eb"/>
+                        <circle cx="215" cy="88" r="4" fill="#2563eb"/>
+                        <circle cx="255" cy="55" r="4" fill="#2563eb"/>
+                        <circle cx="295" cy="78" r="4" fill="#2563eb"/>
+                        <circle cx="325" cy="68" r="4" fill="#2563eb"/>
+                    </svg>
+                `
+            },
+            {
+                tag: 'ابزار گردآوری داده',
+                title: 'برگه ثبت اطلاعات (Check Sheet)',
+                desc: 'فرم ساده و ساختارمندی برای جمع‌آوری دقیق و منظم داده‌های مربوط به فراوانی و نوع خطاها در خط تولید یا خدمات.',
+                keyUse: 'تبدیل مشاهدات روزمره کارکنان به داده‌های قابل تحلیل.',
+                caption: 'شمایل گرافیکی: جدول استاندارد ثبت فراوانی خطاها (چوب‌خط)',
+                diagram: `
+                    <table class="check-sheet-mini" aria-label="برگه ثبت اطلاعات">
+                        <thead>
+                            <tr>
+                                <th>نوع خطا</th>
+                                <th>ثبت روزانه (چوب‌خط)</th>
+                                <th>مجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>نقص بسته‌بندی</td>
+                                <td style="color:#e11d48; font-weight:800; letter-spacing:2px;">||||  ||||  ||</td>
+                                <td><strong>۱۲</strong></td>
+                            </tr>
+                            <tr>
+                                <td>خطای برچسب‌گذاری</td>
+                                <td style="color:#2563eb; font-weight:800; letter-spacing:2px;">||||  |</td>
+                                <td><strong>۶</strong></td>
+                            </tr>
+                            <tr>
+                                <td>تأخیر در آماده‌سازی</td>
+                                <td style="color:#0d9488; font-weight:800; letter-spacing:2px;">|||</td>
+                                <td><strong>۳</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                tag: 'ابزار تحلیل آماری',
+                title: 'هیستوگرام (Histogram)',
+                desc: 'نمایش گرافیکی توزیع داده‌ها و تغییرات کیفیت که میزان پراکندگی و انحراف ویژگی‌های محصول از استاندارد را آشکار می‌سازد.',
+                keyUse: 'درک سریع الگوی تغییرات کیفیت در حجم بالایی از داده‌ها.',
+                caption: 'شمایل گرافیکی: نمودار ستونی توزیع فراوانی و منحنی نرمال',
+                diagram: `
+                    <svg viewBox="0 0 360 160" aria-label="هیستوگرام">
+                        <line x1="35" y1="135" x2="325" y2="135" stroke="#94a3b8" stroke-width="2"/>
+                        <rect x="55" y="110" width="38" height="25" fill="#93c5fd" stroke="#2563eb"/>
+                        <rect x="93" y="80" width="38" height="55" fill="#60a5fa" stroke="#2563eb"/>
+                        <rect x="131" y="45" width="38" height="90" fill="#3b82f6" stroke="#1d4ed8"/>
+                        <rect x="169" y="30" width="38" height="105" fill="#2563eb" stroke="#1d4ed8"/>
+                        <rect x="207" y="55" width="38" height="80" fill="#3b82f6" stroke="#1d4ed8"/>
+                        <rect x="245" y="90" width="38" height="45" fill="#60a5fa" stroke="#2563eb"/>
+                        <rect x="283" y="115" width="38" height="20" fill="#93c5fd" stroke="#2563eb"/>
+                        <path d="M 55 125 Q 188 5 320 125" fill="none" stroke="#d97706" stroke-width="3"/>
+                        <text x="188" y="152" font-size="10" text-anchor="middle" fill="#334155">بازه تغییرات ویژگی کیفی محصول</text>
+                    </svg>
+                `
+            }
+        ];
+
+        function selectTool(index, btnElement) {
+            document.querySelectorAll('.tool-tab-pill').forEach(b => b.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            document.getElementById('toolBadgeTag').textContent = toolsDetails[index].tag;
+            document.getElementById('toolVisualTitle').textContent = toolsDetails[index].title;
+            document.getElementById('toolVisualDesc').textContent = toolsDetails[index].desc;
+            document.getElementById('toolKeyUse').textContent = toolsDetails[index].keyUse;
+            document.getElementById('toolDiagramCaption').textContent = toolsDetails[index].caption;
+            document.getElementById('toolDiagramContainer').innerHTML = toolsDetails[index].diagram;
+        }
+
+        /* ==========================================================================
+           ۷. تعامل اسلاید ۷: Drag & Drop وظایف مدیران و کارکنان (۴ مورد کلیدی)
+           ========================================================================== */
+        const rolesTasks = [
+            { id: 1, text: 'ایجاد فرهنگ کیفیت و تأمین منابع', role: 'manager', assigned: false },
+            { id: 2, text: 'رعایت استانداردها و گزارش خطاها', role: 'employee', assigned: false },
+            { id: 3, text: 'آموزش کارکنان و تعیین اهداف کیفیت', role: 'manager', assigned: false },
+            { id: 4, text: 'ارائه پیشنهاد اصلاحی و بهبود فرآیندها', role: 'employee', assigned: false }
+        ];
+
+        let draggedTaskId = null;
+        let selectedTaskId = null;
+
+        function renderRoleTasks() {
+            const pool = document.getElementById('roleChipsContainer');
+            const managerList = document.getElementById('managerBucketList');
+            const employeeList = document.getElementById('employeeBucketList');
+
+            pool.innerHTML = '';
+            managerList.innerHTML = '';
+            employeeList.innerHTML = '';
+
+            rolesTasks.forEach(item => {
+                if (!item.assigned) {
+                    const chip = document.createElement('div');
+                    chip.className = `role-chip ${selectedTaskId === item.id ? 'selected-chip' : ''}`;
+                    chip.draggable = true;
+                    chip.innerHTML = `<span>${item.text}</span><span style="font-size:0.75rem; color:var(--text-muted);">⠿ بکشید</span>`;
+                    
+                    chip.addEventListener('dragstart', (e) => {
+                        draggedTaskId = item.id;
+                        selectedTaskId = item.id;
+                        chip.classList.add('dragging');
+                        e.dataTransfer.setData('text/plain', item.id.toString());
+                    });
+
+                    chip.addEventListener('dragend', () => {
+                        chip.classList.remove('dragging');
+                    });
+
+                    chip.addEventListener('click', () => {
+                        selectedTaskId = item.id;
+                        document.getElementById('roleFeedback').textContent = 'اکنون کارت را در ستون مربوطه رها کنید یا روی ستون کلیک کنید.';
+                        document.getElementById('roleFeedback').style.color = 'var(--accent-blue)';
+                        renderRoleTasks();
+                    });
+
+                    pool.appendChild(chip);
+                } else {
+                    const badge = document.createElement('div');
+                    badge.className = 'assigned-item';
+                    badge.textContent = `✓ ${item.text}`;
+                    if (item.role === 'manager') managerList.appendChild(badge);
+                    else employeeList.appendChild(badge);
+                }
+            });
+
+            if (rolesTasks.every(t => t.assigned)) {
+                pool.innerHTML = '<div style="padding:0.85rem; text-align:center; color:var(--accent-teal-dark); font-weight:700; font-size:0.88rem;">تمام موارد به‌درستی دسته‌بندی شدند!</div>';
+            }
+        }
+
+        function handleDragOver(e, bucketEl) {
+            e.preventDefault();
+            bucketEl.classList.add('drag-over');
+        }
+
+        function handleDragLeave(bucketEl) {
+            bucketEl.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, targetRole, bucketEl) {
+            e.preventDefault();
+            bucketEl.classList.remove('drag-over');
+            const idFromTransfer = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            const taskId = !isNaN(idFromTransfer) ? idFromTransfer : draggedTaskId;
+            if (taskId) {
+                selectedTaskId = taskId;
+                assignToBucket(targetRole);
+            }
+            draggedTaskId = null;
+        }
+
+        function assignToBucket(targetRole) {
+            if (!selectedTaskId) {
+                document.getElementById('roleFeedback').textContent = 'یک کارت را بکشید یا انتخاب کنید.';
+                document.getElementById('roleFeedback').style.color = 'var(--accent-amber)';
+                return;
+            }
+            const task = rolesTasks.find(t => t.id === selectedTaskId);
+            if (!task) return;
+
+            if (task.role === targetRole) {
+                task.assigned = true;
+                selectedTaskId = null;
+                document.getElementById('roleFeedback').textContent = 'صحیح است! در ستون مناسب قرار گرفت.';
+                document.getElementById('roleFeedback').style.color = 'var(--accent-teal-dark)';
+                renderRoleTasks();
+            } else {
+                document.getElementById('roleFeedback').textContent = 'این وظیفه مربوط به گروه مقابل است. دوباره امتحان کنید.';
+                document.getElementById('roleFeedback').style.color = 'var(--accent-rose)';
+            }
+        }
+
+        function autoCompleteRoles() {
+            rolesTasks.forEach(t => t.assigned = true);
+            selectedTaskId = null;
+            document.getElementById('roleFeedback').textContent = 'تمامی وظایف مدیران و کارکنان نمایش داده شد.';
+            document.getElementById('roleFeedback').style.color = 'var(--accent-teal-dark)';
+            renderRoleTasks();
+        }
+
+        /* ==========================================================================
+           ۸. تعامل اسلاید ۸: سنجش کوتاه یادگیری (Quiz)
+           ========================================================================== */
+        function checkQuiz(btn, isCorrect) {
+            const options = btn.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'wrong');
+            });
+
+            const feedback = document.getElementById('quizFeedback');
+            if (isCorrect) {
+                btn.classList.add('correct');
+                feedback.textContent = 'آفرین! هزینه اولیه برای آموزش کارکنان و اصلاح فرآیندها یکی از چالش‌های اصلی شروع TQM است.';
+                feedback.style.color = '#5eead4';
+            } else {
+                btn.classList.add('wrong');
+                feedback.textContent = 'پاسخ نادرست است؛ به مثال شرکت خودروسازی دقت کنید و دوباره تلاش کنید.';
+                feedback.style.color = '#fda4af';
+            }
+        }
+
+        // مقداردهی اولیه هنگام بارگذاری صفحه
+        window.addEventListener('DOMContentLoaded', () => {
+            updatePresentation();
+            selectTool(0, document.querySelector('.tool-tab-pill'));
+            renderRoleTasks();
+        });
+    </script>
+</body>
+</html>
