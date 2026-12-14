@@ -1,4 +1,4 @@
-<img width="1514" height="546" alt="interactive-total-quality-management" src="https://github.com/user-attachments/assets/90711bfc-ca6e-4272-a23e-fd6c63fd51b5" />
+
 
 
 کیفیت فقط به محصول خوب محدود نمی‌شه؛ بلکه به تمام فرآیندها و افرادی بستگی داره که در یک سازمان فعالیت می‌کنن.
